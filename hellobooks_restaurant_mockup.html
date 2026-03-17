@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>hellobooks.ai — Restaurant Edition Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FDF6EE;
+    --sidebar: #1C1410;
+    --terracotta: #C05A2F;
+    --rust: #A84320;
+    --gold: #E8A930;
+    --sage: #5A7A4A;
+    --muted: #8C7B72;
+    --card: #FFFFFF;
+    --border: #EAE0D6;
+    --slate: #2E3440;
+    --lightbg: #F5EDE3;
+    --text: #1C1410;
+    --warning: #D97706;
+    --positive: #5A7A4A;
+    --negative: #C05A2F;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    width: 220px;
+    background: var(--sidebar);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    flex-shrink: 0;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+  }
+
+  .sidebar-brand {
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid #2E2018;
+  }
+
+  .sidebar-brand .logo {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  .sidebar-brand .logo span {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .sidebar-brand .tagline {
+    font-size: 10px;
+    color: #6A5A52;
+    margin-top: 3px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .sidebar-section {
+    padding: 16px 12px 6px;
+    font-size: 9px;
+    color: #4A3830;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    color: #A89080;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+
+  .nav-item:hover { color: #E8DDD5; background: #251A14; }
+
+  .nav-item.active {
+    color: #fff;
+    background: #251A14;
+    border-left-color: var(--terracotta);
+  }
+
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px 20px;
+    border-top: 1px solid #2E2018;
+    font-size: 11px;
+    color: #4A3830;
+  }
+
+  .sidebar-footer .user-name { color: #A89080; font-weight: 500; }
+
+  /* ─── MAIN ─── */
+  .main {
+    margin-left: 220px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── TOPBAR ─── */
+  .topbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-left h1 {
+    font-family: 'Lora', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--slate);
+  }
+
+  .topbar-left p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .date-badge {
+    background: var(--lightbg);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .ai-chat-btn {
+    background: var(--terracotta);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ─── PAGE CONTENT ─── */
+  .page {
+    padding: 24px 28px;
+    flex: 1;
+  }
+
+  /* ─── ALERT BANNER ─── */
+  .alert {
+    background: #FEF3C7;
+    border: 1px solid #FCD34D;
+    border-left: 4px solid var(--warning);
+    border-radius: 6px;
+    padding: 10px 16px;
+    margin-bottom: 20px;
+    font-size: 12px;
+    color: #92400E;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ─── KPI STRIP ─── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .kpi-card.green::before { background: var(--sage); }
+  .kpi-card.red::before { background: var(--rust); }
+  .kpi-card.orange::before { background: var(--terracotta); }
+  .kpi-card.gold::before { background: var(--gold); }
+
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .kpi-value {
+    font-family: 'Lora', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--slate);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .kpi-sub.up { color: var(--sage); }
+  .kpi-sub.down { color: var(--rust); }
+  .kpi-sub.warn { color: var(--warning); }
+
+  /* ─── TWO-COLUMN LAYOUT ─── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  /* ─── PANEL ─── */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .panel-title {
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--slate);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-action {
+    font-size: 11px;
+    color: var(--terracotta);
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .panel-body { padding: 16px 18px; }
+
+  /* ─── FOOD COST BAR ─── */
+  .cost-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .cost-label {
+    font-size: 12px;
+    color: var(--muted);
+    width: 90px;
+    flex-shrink: 0;
+  }
+
+  .cost-bar-track {
+    flex: 1;
+    background: #F0E8E0;
+    border-radius: 4px;
+    height: 8px;
+    position: relative;
+  }
+
+  .cost-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  .cost-pct {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slate);
+    width: 38px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ─── MENU TABLE ─── */
+  .menu-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+
+  .menu-table th {
+    text-align: left;
+    padding: 8px 10px;
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .menu-table td {
+    padding: 10px 10px;
+    border-bottom: 1px solid #F5EDE3;
+    color: var(--slate);
+    vertical-align: middle;
+  }
+
+  .menu-table tr:last-child td { border-bottom: none; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .badge.star { background: #FEF3C7; color: #92400E; }
+  .badge.plowhorse { background: #DBEAFE; color: #1E40AF; }
+  .badge.puzzle { background: #F3E8FF; color: #6B21A8; }
+  .badge.dog { background: #FEE2E2; color: #991B1B; }
+
+  .margin-pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .margin-high { background: #DCFCE7; color: #166534; }
+  .margin-mid { background: #FEF3C7; color: #92400E; }
+  .margin-low { background: #FEE2E2; color: #991B1B; }
+
+  /* ─── AI CHATBOT ─── */
+  .ai-panel {
+    background: var(--sidebar);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .ai-panel .panel-header {
+    background: #251A14;
+    border-bottom-color: #3A2820;
+  }
+
+  .ai-panel .panel-title { color: var(--gold); }
+
+  .chat-messages {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 160px;
+  }
+
+  .msg { display: flex; gap: 8px; align-items: flex-start; }
+
+  .msg-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+
+  .msg-avatar.ai { background: var(--terracotta); }
+  .msg-avatar.user { background: #3A2820; }
+
+  .msg-bubble {
+    background: #251A14;
+    border-radius: 0 8px 8px 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #D4C4BC;
+    max-width: 85%;
+    line-height: 1.5;
+  }
+
+  .msg-bubble.user {
+    background: #3A2820;
+    border-radius: 8px 0 8px 8px;
+    color: #E8DDD5;
+    margin-left: auto;
+  }
+
+  .msg-bubble strong { color: var(--gold); }
+
+  .chat-input {
+    padding: 10px 14px;
+    border-top: 1px solid #3A2820;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .chat-input input {
+    flex: 1;
+    background: #251A14;
+    border: 1px solid #3A2820;
+    border-radius: 6px;
+    padding: 7px 12px;
+    color: #E8DDD5;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+  }
+
+  .chat-input input::placeholder { color: #6A5A52; }
+
+  .send-btn {
+    background: var(--terracotta);
+    color: white;
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ─── QUICK STATS ROW ─── */
+  .stat-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .stat-chip {
+    flex: 1;
+    background: var(--lightbg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+
+  .stat-chip .val {
+    font-family: 'Lora', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--slate);
+  }
+
+  .stat-chip .lbl {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+
+  /* ─── TIMELINE / ALERTS ─── */
+  .alert-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #F5EDE3;
+  }
+
+  .alert-item:last-child { border-bottom: none; }
+
+  .alert-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .alert-dot.red { background: var(--rust); }
+  .alert-dot.amber { background: var(--warning); }
+  .alert-dot.green { background: var(--sage); }
+  .alert-dot.blue { background: #3B82F6; }
+
+  .alert-text { font-size: 12px; color: var(--slate); line-height: 1.5; }
+  .alert-time { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* ─── POS SYNC ROW ─── */
+  .pos-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #F5EDE3;
+  }
+
+  .pos-row:last-child { border-bottom: none; }
+  .pos-name { font-size: 12px; font-weight: 500; color: var(--slate); }
+  .pos-amount { font-family: 'Lora', serif; font-size: 14px; font-weight: 600; color: var(--slate); }
+  .pos-status { font-size: 10px; }
+  .pos-status.synced { color: var(--sage); }
+  .pos-status.pending { color: var(--warning); }
+
+  /* ─── WATERMARK ─── */
+  .watermark {
+    position: fixed;
+    bottom: 16px;
+    right: 20px;
+    font-size: 10px;
+    color: var(--muted);
+    opacity: 0.5;
+    font-family: 'Lora', serif;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo">hellobooks<span>.ai</span></div>
+    <div class="tagline">Restaurant Edition</div>
+  </div>
+
+  <div class="sidebar-section">Overview</div>
+  <div class="nav-item active"><span class="icon">🏠</span> Dashboard</div>
+  <div class="nav-item"><span class="icon">📡</span> POS Sync</div>
+  <div class="nav-item"><span class="icon">📊</span> Reports</div>
+
+  <div class="sidebar-section">Operations</div>
+  <div class="nav-item"><span class="icon">🍕</span> Menu Profitability</div>
+  <div class="nav-item"><span class="icon">🥬</span> Ingredient Costs</div>
+  <div class="nav-item"><span class="icon">🕐</span> Shifts & Labour</div>
+  <div class="nav-item"><span class="icon">📦</span> Purchase Orders</div>
+
+  <div class="sidebar-section">Finance</div>
+  <div class="nav-item"><span class="icon">🧾</span> Invoices</div>
+  <div class="nav-item"><span class="icon">💳</span> Expenses</div>
+  <div class="nav-item"><span class="icon">🏦</span> Bank Accounts</div>
+  <div class="nav-item"><span class="icon">📋</span> GST & Taxes</div>
+
+  <div class="sidebar-section">AI Tools</div>
+  <div class="nav-item"><span class="icon">🤖</span> AI Categorizer</div>
+  <div class="nav-item"><span class="icon">🔮</span> Cash Forecast</div>
+  <div class="nav-item"><span class="icon">💬</span> Ask hellobooks</div>
+
+  <div class="sidebar-footer">
+    <div class="user-name">Meera's Kitchen</div>
+    <div>Indiranagar, Bengaluru</div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Restaurant Dashboard</h1>
+      <p>Tuesday, 17 March 2026 · Live data syncing from Petpooja POS</p>
+    </div>
+    <div class="topbar-right">
+      <div class="date-badge">📅 Today vs Last Tuesday</div>
+      <button class="ai-chat-btn">💬 Ask hellobooks</button>
+    </div>
+  </div>
+
+  <!-- PAGE -->
+  <div class="page">
+
+    <!-- ALERT -->
+    <div class="alert">
+      ⚠️ <strong>AI Alert:</strong> Food cost % is 31.4% — 1.4% above your 30% target. Tomatoes & paneer prices spiked 18% this week. <span style="margin-left:8px; color:#B45309; font-weight:600; cursor:pointer;">View Suggestions →</span>
+    </div>
+
+    <!-- KPI STRIP -->
+    <div class="kpi-grid">
+      <div class="kpi-card green">
+        <div class="kpi-label">Today's Revenue</div>
+        <div class="kpi-value">₹84,200</div>
+        <div class="kpi-sub up">▲ 12% vs last Tuesday</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Food Cost %</div>
+        <div class="kpi-value">31.4%</div>
+        <div class="kpi-sub warn">⚠ Target: &lt;30% — over by 1.4%</div>
+      </div>
+      <div class="kpi-card orange">
+        <div class="kpi-label">Labour Cost %</div>
+        <div class="kpi-value">28.1%</div>
+        <div class="kpi-sub up">✓ Within target range</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-label">Net Margin</div>
+        <div class="kpi-value">7.2%</div>
+        <div class="kpi-sub up">▲ 0.8% month-on-month</div>
+      </div>
+    </div>
+
+    <!-- ROW 1: Menu table + AI chat -->
+    <div class="two-col">
+
+      <!-- Menu Profitability -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🍕 Menu Profitability — Today's Top Items</div>
+          <div class="panel-action">View All Menu →</div>
+        </div>
+        <div class="panel-body" style="padding:0">
+          <table class="menu-table">
+            <thead>
+              <tr>
+                <th>Dish</th>
+                <th>Covers</th>
+                <th>Revenue</th>
+                <th>Food Cost</th>
+                <th>Margin</th>
+                <th>Category</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Butter Chicken</strong></td>
+                <td>48</td>
+                <td>₹19,200</td>
+                <td>27.2%</td>
+                <td><span class="margin-pill margin-high">72.8%</span></td>
+                <td><span class="badge star">⭐ Star</span></td>
+              </tr>
+              <tr>
+                <td><strong>Paneer Tikka</strong></td>
+                <td>34</td>
+                <td>₹11,900</td>
+                <td>34.8%</td>
+                <td><span class="margin-pill margin-mid">65.2%</span></td>
+                <td><span class="badge plowhorse">🐎 Plowhorse</span></td>
+              </tr>
+              <tr>
+                <td><strong>Biryani (Chicken)</strong></td>
+                <td>61</td>
+                <td>₹18,300</td>
+                <td>29.4%</td>
+                <td><span class="margin-pill margin-high">70.6%</span></td>
+                <td><span class="badge star">⭐ Star</span></td>
+              </tr>
+              <tr>
+                <td><strong>Dal Makhani</strong></td>
+                <td>29</td>
+                <td>₹7,250</td>
+                <td>18.6%</td>
+                <td><span class="margin-pill margin-high">81.4%</span></td>
+                <td><span class="badge puzzle">🧩 Puzzle</span></td>
+              </tr>
+              <tr>
+                <td><strong>Veg Thali</strong></td>
+                <td>22</td>
+                <td>₹4,840</td>
+                <td>42.1%</td>
+                <td><span class="margin-pill margin-low">57.9%</span></td>
+                <td><span class="badge dog">🐕 Dog</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- AI Chatbot -->
+      <div class="panel ai-panel">
+        <div class="panel-header">
+          <div class="panel-title">💬 Ask hellobooks AI</div>
+          <div class="panel-action" style="color:#6A5A52; font-size:10px;">Powered by Claude</div>
+        </div>
+        <div class="chat-messages">
+          <div class="msg">
+            <div class="msg-avatar ai">🤖</div>
+            <div class="msg-bubble">Good morning, Meera! Your restaurant is performing <strong>12% better</strong> vs last Tuesday. One thing to watch: paneer costs are up — consider pushing <strong>Dal Makhani</strong> (81% margin) as today's special.</div>
+          </div>
+          <div class="msg" style="flex-direction:row-reverse;">
+            <div class="msg-avatar user">👤</div>
+            <div class="msg-bubble user">What was my highest food cost item last week?</div>
+          </div>
+          <div class="msg">
+            <div class="msg-avatar ai">🤖</div>
+            <div class="msg-bubble"><strong>Paneer-based dishes</strong> had the highest food cost at 38.2% last week due to the price spike. I've flagged this in your weekly COGS report and suggested 3 pricing adjustments. Want me to apply them?</div>
+          </div>
+        </div>
+        <div class="chat-input">
+          <input type="text" placeholder="Ask about food cost, cash flow, GST…" />
+          <button class="send-btn">→</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ROW 2: Ingredient costs, POS sync, AI alerts -->
+    <div class="three-col">
+
+      <!-- Ingredient Cost Breakdown -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🥬 Ingredient Cost % (This Week)</div>
+          <div class="panel-action">Edit Targets</div>
+        </div>
+        <div class="panel-body">
+          <div class="cost-row">
+            <div class="cost-label">Protein (Meat)</div>
+            <div class="cost-bar-track"><div class="cost-bar-fill" style="width:68%; background:#C05A2F;"></div></div>
+            <div class="cost-pct" style="color:#C05A2F">34%</div>
+          </div>
+          <div class="cost-row">
+            <div class="cost-label">Dairy / Paneer</div>
+            <div class="cost-bar-track"><div class="cost-bar-fill" style="width:76%; background:#D97706;"></div></div>
+            <div class="cost-pct" style="color:#D97706">38%</div>
+          </div>
+          <div class="cost-row">
+            <div class="cost-label">Produce / Veg</div>
+            <div class="cost-bar-track"><div class="cost-bar-fill" style="width:44%; background:#5A7A4A;"></div></div>
+            <div class="cost-pct" style="color:#5A7A4A">22%</div>
+          </div>
+          <div class="cost-row">
+            <div class="cost-label">Spices & Oils</div>
+            <div class="cost-bar-track"><div class="cost-bar-fill" style="width:28%; background:#5A7A4A;"></div></div>
+            <div class="cost-pct" style="color:#5A7A4A">14%</div>
+          </div>
+          <div class="cost-row">
+            <div class="cost-label">Beverages</div>
+            <div class="cost-bar-track"><div class="cost-bar-fill" style="width:36%; background:#5A7A4A;"></div></div>
+            <div class="cost-pct" style="color:#5A7A4A">18%</div>
+          </div>
+          <div class="cost-row" style="margin-bottom:0">
+            <div class="cost-label">Packaging</div>
+            <div class="cost-bar-track"><div class="cost-bar-fill" style="width:18%; background:#5A7A4A;"></div></div>
+            <div class="cost-pct" style="color:#5A7A4A">9%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POS Sync -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📡 POS & Delivery Sync</div>
+          <div class="panel-action">Reconcile All</div>
+        </div>
+        <div class="panel-body" style="padding:10px 18px">
+          <div class="stat-row">
+            <div class="stat-chip"><div class="val">₹84.2K</div><div class="lbl">Total Today</div></div>
+            <div class="stat-chip"><div class="val">312</div><div class="lbl">Covers</div></div>
+            <div class="stat-chip"><div class="val">₹270</div><div class="lbl">Avg Ticket</div></div>
+          </div>
+          <div class="pos-row">
+            <div>
+              <div class="pos-name">🍽 Dine-in (Petpooja)</div>
+              <div class="pos-status synced">✓ Synced 2 min ago</div>
+            </div>
+            <div class="pos-amount">₹41,800</div>
+          </div>
+          <div class="pos-row">
+            <div>
+              <div class="pos-name">🛵 Swiggy Delivery</div>
+              <div class="pos-status synced">✓ Synced 5 min ago</div>
+            </div>
+            <div class="pos-amount">₹22,400</div>
+          </div>
+          <div class="pos-row">
+            <div>
+              <div class="pos-name">🛵 Zomato Orders</div>
+              <div class="pos-status pending">⏳ Settlement pending</div>
+            </div>
+            <div class="pos-amount">₹20,000</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Alerts -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🔔 AI Insights & Alerts</div>
+          <div class="panel-action">View All</div>
+        </div>
+        <div class="panel-body" style="padding:10px 18px">
+          <div class="alert-item">
+            <div class="alert-dot red"></div>
+            <div>
+              <div class="alert-text"><strong>Paneer stock critical</strong> — at current usage, 1.2 days remaining. AI-generated PO ready for Raj Dairy.</div>
+              <div class="alert-time">Just now · Auto-PO available</div>
+            </div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-dot amber"></div>
+            <div>
+              <div class="alert-text"><strong>GST deadline in 4 days</strong> — GSTR-3B draft ready for review. ₹18,240 tax due.</div>
+              <div class="alert-time">Today · Click to review</div>
+            </div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-dot green"></div>
+            <div>
+              <div class="alert-text"><strong>Cash flow healthy</strong> — AI predicts ₹2.4L inflow next 7 days based on weekend bookings.</div>
+              <div class="alert-time">1 hour ago</div>
+            </div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-dot blue"></div>
+            <div>
+              <div class="alert-text"><strong>3 supplier invoices</strong> auto-categorized and matched to last PO. ₹34,500 approved for payment.</div>
+              <div class="alert-time">This morning · AI Categorizer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- /page -->
+</div><!-- /main -->
+
+<div class="watermark">hellobooks.ai — Restaurant Edition Mockup</div>
+
+</body>
+</html>
